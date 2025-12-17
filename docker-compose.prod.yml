@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: referee-postgres
+    environment:
+      POSTGRES_USER: referee_user
+      POSTGRES_PASSWORD: secure_password_123
+      POSTGRES_DB: referee_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - referee-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U referee_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: referee-backend
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: referee_user
+      DB_PASSWORD: secure_password_123
+      DB_NAME: referee_db
+      JWT_SECRET: your_super_secret_jwt_key_change_this
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - referee-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: referee-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - referee-network
+    restart: unless-stopped
+
+networks:
+  referee-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

@@ -1,0 +1,171 @@
+    // Реальная функция загрузки расширенной статистики
+    const loadAdvancedStats = async () => {
+        if (!selectedMatch) {
+            alert('Выберите матч');
+            return;
+        }
+        
+        try {
+            const response = await axios.get(`/matches/${selectedMatch.id}/stats/advanced`);
+            const stats = response.data;
+            
+            // Открываем окно со статистикой
+            const statsWindow = window.open('', '_blank');
+            statsWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Расширенная статистика - Матч №${stats.match_id}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 40px; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .stats-container { display: flex; justify-content: space-between; gap: 30px; }
+                        .team-stats { flex: 1; background: #f5f5f5; padding: 20px; border-radius: 10px; }
+                        .stat-row { display: flex; justify-content: space-between; margin: 10px 0; padding: 8px; border-bottom: 1px solid #ddd; }
+                        .stat-value { font-weight: bold; }
+                        .progress-bar { height: 20px; background: #e0e0e0; border-radius: 10px; margin: 5px 0; overflow: hidden; }
+                        .progress-fill { height: 100%; }
+                        .basic-stats { background: #2196F3; color: white; padding: 15px; border-radius: 10px; margin: 20px 0; }
+                        .basic-stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center; }
+                        .back-btn { background: #2196F3; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 20px; }
+                    </style>
+                    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>📈 Расширенная статистика матча</h1>
+                        <p>${stats.basic_stats.goals} | ${selectedMatch.home_team} - ${selectedMatch.away_team}</p>
+                    </div>
+                    
+                    <div class="basic-stats">
+                        <h3>Основная статистика</h3>
+                        <div class="basic-stats-grid">
+                            <div>${stats.basic_stats.goals}</div>
+                            <div>${stats.basic_stats.yellow_cards}</div>
+                            <div>${stats.basic_stats.red_cards}</div>
+                            <div>${stats.basic_stats.corners}</div>
+                            <div>${stats.basic_stats.fouls}</div>
+                            <div><small>Голы</small></div>
+                            <div><small>Желтые</small></div>
+                            <div><small>Красные</small></div>
+                            <div><small>Угловые</small></div>
+                            <div><small>Фолы</small></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-container">
+                        ${stats.advanced_stats.map((team, idx) => `
+                            <div class="team-stats">
+                                <h3>${team.team_name}</h3>
+                                
+                                <div class="stat-row">
+                                    <span>Владение мячом:</span>
+                                    <span class="stat-value">${team.possession}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${team.possession}%; background: ${idx === 0 ? '#4CAF50' : '#2196F3'};"></div>
+                                </div>
+                                
+                                <div class="stat-row">
+                                    <span>Удары (всего):</span>
+                                    <span class="stat-value">${team.shots}</span>
+                                </div>
+                                
+                                <div class="stat-row">
+                                    <span>Удары в створ:</span>
+                                    <span class="stat-value">${team.shots_on_target}</span>
+                                </div>
+                                
+                                <div class="stat-row">
+                                    <span>Передачи (всего):</span>
+                                    <span class="stat-value">${team.passes}</span>
+                                </div>
+                                
+                                <div class="stat-row">
+                                    <span>Точность передач:</span>
+                                    <span class="stat-value">${team.pass_accuracy}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${team.pass_accuracy}%; background: ${idx === 0 ? '#4CAF50' : '#2196F3'};"></div>
+                                </div>
+                                
+                                <div class="stat-row">
+                                    <span>Отборы:</span>
+                                    <span class="stat-value">${team.tackles}</span>
+                                </div>
+                                
+                                <div class="stat-row">
+                                    <span>Перехваты:</span>
+                                    <span class="stat-value">${team.interceptions}</span>
+                                </div>
+                                
+                                <div class="stat-row">
+                                    <span>Офсайды:</span>
+                                    <span class="stat-value">${team.offsides}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div style="margin-top: 40px;">
+                        <canvas id="statsChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <button class="back-btn" onclick="window.close()">✖️ Закрыть</button>
+                    
+                    <script>
+                        // Создаем график сравнения статистики
+                        const ctx = document.getElementById('statsChart').getContext('2d');
+                        const statsData = ${JSON.stringify(stats.advanced_stats)};
+                        
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: ['Владение', 'Удары', 'В створ', 'Точность пасов', 'Отборы', 'Перехваты'],
+                                datasets: [
+                                    {
+                                        label: statsData[0].team_name,
+                                        data: [
+                                            statsData[0].possession,
+                                            statsData[0].shots,
+                                            statsData[0].shots_on_target,
+                                            statsData[0].pass_accuracy,
+                                            statsData[0].tackles,
+                                            statsData[0].interceptions
+                                        ],
+                                        backgroundColor: '#4CAF50'
+                                    },
+                                    {
+                                        label: statsData[1].team_name,
+                                        data: [
+                                            statsData[1].possession,
+                                            statsData[1].shots,
+                                            statsData[1].shots_on_target,
+                                            statsData[1].pass_accuracy,
+                                            statsData[1].tackles,
+                                            statsData[1].interceptions
+                                        ],
+                                        backgroundColor: '#2196F3'
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: {
+                                    title: {
+                                        display: true,
+                                        text: 'Сравнение статистики команд'
+                                    }
+                                }
+                            }
+                        });
+                    </script>
+                </body>
+                </html>
+            `);
+            statsWindow.document.close();
+        } catch (err) {
+            console.error('Ошибка загрузки статистики:', err);
+            alert('Ошибка загрузки статистики: ' + (err.response?.data?.error || err.message));
+        }
+    };

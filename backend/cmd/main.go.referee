@@ -1,0 +1,23 @@
+		// Создаем JSON протокол
+		report := gin.H{
+			"match_id": matchID,
+			"date": matchDate,
+			"venue": venue,
+			"home_team": homeTeam,
+			"away_team": awayTeam,
+			"home_score": homeScore,
+			"away_score": awayScore,
+			"statistics": gin.H{
+				"yellow_cards_home": yellowHome,
+				"yellow_cards_away": yellowAway,
+				"red_cards_home": redHome,
+				"red_cards_away": redAway,
+				"corners_home": cornersHome,
+				"corners_away": cornersAway,
+				"fouls_home": foulsHome,
+				"fouls_away": foulsAway,
+			},
+			"events": events,
+			"referee": "Морозов Роман (главный судья)",
+			"report_date": time.Now().Format("2006-01-02 15:04:05"),
+		}

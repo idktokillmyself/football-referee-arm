@@ -1,0 +1,12 @@
+// Логирование аудита
+func logAudit(db *sql.DB, action, resourceType, resourceID, description, username string) {
+	_, err := db.Exec(`
+		INSERT INTO audit_logs (action, resource_type, resource_id, description, username)
+		VALUES ($1, $2, $3, $4, $5)
+	`, action, resourceType, resourceID, description, username)
+	
+	if err != nil {
+		// Если таблица не существует, просто логируем в консоль
+		log.Printf("Аудит: %s %s %s - %s (пользователь: %s)", action, resourceType, resourceID, description, username)
+	}
+}

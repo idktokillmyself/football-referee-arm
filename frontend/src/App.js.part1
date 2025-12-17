@@ -1,0 +1,85 @@
+// Добавь эту функцию в App.js сразу после хуков useState:
+
+const canPerformAction = () => {
+    if (!selectedMatch) {
+        alert('⚠️ Выберите матч');
+        return false;
+    }
+    
+    if (selectedMatch.status === 'finished') {
+        alert('❌ Матч уже завершен! Действия невозможны.');
+        return false;
+    }
+    
+    if (selectedMatch.status === 'scheduled') {
+        alert('⚠️ Сначала начните матч!');
+        return false;
+    }
+    
+    return true;
+};
+
+// Теперь обнови функцию openEventModal:
+const openEventModal = (eventType) => {
+    if (!canPerformAction()) return;
+    
+    setNewEvent({
+        event_type: eventType,
+        team_id: '',
+        player_name: '',
+        player_number: '',
+        minute: timer?.display_minute || timer?.current_minute || 0,
+        description: ''
+    });
+    setShowEventModal(true);
+};
+
+// Обнови функцию addMinute:
+const addMinute = async () => {
+    if (!selectedMatch || selectedMatch.status !== 'in_progress') {
+        alert('❌ Матч не в процессе игры');
+        return;
+    }
+    
+    try {
+        await axios.post(`/matches/${selectedMatch.id}/timer/add-minute`);
+        await loadMatchTimer(selectedMatch.id);
+    } catch (err) {
+        alert('❌ Ошибка добавления минуты');
+    }
+};
+
+// Обнови функцию nextHalf:
+const nextHalf = async () => {
+    if (!selectedMatch || selectedMatch.status !== 'in_progress') {
+        alert('❌ Матч не в процессе игры');
+        return;
+    }
+    
+    try {
+        await axios.post(`/matches/${selectedMatch.id}/timer/next-half`);
+        await loadMatchTimer(selectedMatch.id);
+        await loadMatchEvents(selectedMatch.id);
+    } catch (err) {
+        alert('❌ Ошибка перехода ко второму тайму');
+    }
+};
+
+// Обнови функцию setAddedTime:
+const setAddedTime = async () => {
+    if (!selectedMatch || selectedMatch.status !== 'in_progress') {
+        alert('❌ Матч не в процессе игры');
+        return;
+    }
+    
+    try {
+        await axios.post(`/matches/${selectedMatch.id}/timer/set-added-time`, {
+            added_time: parseInt(addedTimeInput)
+        });
+        await loadMatchTimer(selectedMatch.id);
+        setShowAddTimeModal(false);
+        setAddedTimeInput(0);
+    } catch (err) {
+        alert('❌ Ошибка установки добавленного времени');
+    }
+};

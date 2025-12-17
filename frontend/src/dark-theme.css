@@ -1,0 +1,317 @@
+/* ===== КРАСИВАЯ ТЁМНАЯ ТЕМА ===== */
+:root {
+  /* Основные цвета светлой темы */
+  --primary-color: #2196F3;
+  --secondary-color: #4CAF50;
+  --danger-color: #f44336;
+  --warning-color: #ff9800;
+  --info-color: #03a9f4;
+  
+  /* Фоны светлой темы */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-modal: #ffffff;
+  
+  /* Текст светлой темы */
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-light: #999999;
+  
+  /* Границы светлой темы */
+  --border-color: #e0e0e0;
+  --border-hover: #cccccc;
+  
+  /* Эффекты */
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+body.dark-mode {
+  /* Основные цвета тёмной темы */
+  --primary-color: #64b5f6;
+  --secondary-color: #81c784;
+  --danger-color: #ef5350;
+  --warning-color: #ffb74d;
+  --info-color: #4fc3f7;
+  
+  /* Фоны тёмной темы */
+  --bg-primary: #121212;
+  --bg-secondary: #1e1e1e;
+  --bg-card: #2d2d2d;
+  --bg-modal: #2d2d2d;
+  
+  /* Текст тёмной темы */
+  --text-primary: #ffffff;
+  --text-secondary: #b0b0b0;
+  --text-light: #888888;
+  
+  /* Границы тёмной темы */
+  --border-color: #444444;
+  --border-hover: #666666;
+  
+  /* Эффекты */
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Применяем переменные ко всему приложению */
+body {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Шапка */
+.header {
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.header h1 {
+  color: var(--text-primary) !important;
+}
+
+/* Основной контент */
+.main-content {
+  background: var(--bg-primary) !important;
+}
+
+/* Карточки матчей */
+.match-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow) !important;
+  transition: all 0.3s ease !important;
+}
+
+.match-card:hover {
+  background: var(--bg-secondary) !important;
+  border-color: var(--border-hover) !important;
+  box-shadow: var(--shadow-hover) !important;
+  transform: translateY(-2px) !important;
+}
+
+.match-card.selected {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #1976D2 100%) !important;
+  color: white !important;
+  border-color: var(--primary-color) !important;
+}
+
+/* Статусы матчей */
+.status.scheduled {
+  background: var(--info-color) !important;
+  color: white !important;
+}
+
+.status.in_progress {
+  background: var(--secondary-color) !important;
+  color: white !important;
+}
+
+.status.finished {
+  background: var(--text-light) !important;
+  color: white !important;
+}
+
+/* Кнопки */
+button {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  transition: all 0.2s ease !important;
+}
+
+button:hover {
+  background: var(--bg-secondary) !important;
+  border-color: var(--border-hover) !important;
+}
+
+/* Специальные кнопки */
+.btn-success {
+  background: var(--secondary-color) !important;
+  color: white !important;
+  border-color: var(--secondary-color) !important;
+}
+
+.btn-danger {
+  background: var(--danger-color) !important;
+  color: white !important;
+  border-color: var(--danger-color) !important;
+}
+
+.btn-info {
+  background: var(--info-color) !important;
+  color: white !important;
+  border-color: var(--info-color) !important;
+}
+
+.btn-warning {
+  background: var(--warning-color) !important;
+  color: white !important;
+  border-color: var(--warning-color) !important;
+}
+
+/* Табы */
+.tabs-container {
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.tab-btn {
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  border: none !important;
+  border-bottom: 3px solid transparent !important;
+}
+
+.tab-btn.active {
+  color: var(--primary-color) !important;
+  border-bottom-color: var(--primary-color) !important;
+}
+
+/* Модальные окна */
+.modal-overlay {
+  background: rgba(0, 0, 0, 0.7) !important;
+  backdrop-filter: blur(5px) !important;
+}
+
+.modal {
+  background: var(--bg-modal) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-hover) !important;
+}
+
+/* Формы */
+.form-group input,
+.form-group select,
+.form-group textarea {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--primary-color) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2) !important;
+}
+
+/* Карточки статистики */
+.stat-card {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+/* Хронология событий */
+.events-timeline {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.event-item {
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.event-item:hover {
+  background: var(--bg-secondary) !important;
+}
+
+/* Таймер */
+.timer-display {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.timer-display .live {
+  color: var(--secondary-color) !important;
+  animation: pulse 1.5s infinite !important;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* Окно логина */
+.login-container {
+  background: var(--bg-primary) !important;
+}
+
+.login-box {
+  background: var(--bg-modal) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-hover) !important;
+}
+
+.login-box input {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.test-account {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Кнопка темы */
+.theme-btn {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 50% !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 18px !important;
+  transition: all 0.3s ease !important;
+}
+
+.theme-btn:hover {
+  background: var(--primary-color) !important;
+  color: white !important;
+  border-color: var(--primary-color) !important;
+  transform: rotate(15deg) !important;
+}
+
+/* Заголовки */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-primary) !important;
+}
+
+/* Ссылки */
+a {
+  color: var(--primary-color) !important;
+}
+
+/* Скроллбар */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}

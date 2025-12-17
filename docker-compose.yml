@@ -1,0 +1,66 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: referee-postgres
+    environment:
+      POSTGRES_USER: referee_user
+      POSTGRES_PASSWORD: secure_password_123
+      POSTGRES_DB: referee_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - referee-network
+
+  backend:
+    build: ./backend
+    container_name: referee-backend
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: referee_user
+      DB_PASSWORD: secure_password_123
+      DB_NAME: referee_db
+      PORT: 8081
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres
+    networks:
+      - referee-network
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: referee-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - referee-network
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: referee-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@referee.local
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - referee-network
+    restart: unless-stopped
+
+networks:
+  referee-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

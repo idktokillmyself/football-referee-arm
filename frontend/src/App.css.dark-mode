@@ -1,0 +1,184 @@
+/* ТЁМНАЯ ТЕМА */
+body.dark-mode {
+    background: #121212;
+    color: #e0e0e0;
+}
+
+/* Шапка в тёмной теме */
+body.dark-mode .header {
+    background: #1e1e1e;
+    border-bottom: 1px solid #333;
+}
+
+body.dark-mode .header h1 {
+    color: #fff;
+}
+
+/* Основной контент */
+body.dark-mode .main-content {
+    background: #1e1e1e;
+}
+
+/* Карточки матчей */
+body.dark-mode .match-card {
+    background: #2d2d2d;
+    border: 1px solid #444;
+}
+
+body.dark-mode .match-card:hover {
+    background: #383838;
+    border-color: #666;
+}
+
+body.dark-mode .match-card.selected {
+    background: #37474F;
+    border-color: #2196F3;
+}
+
+/* Кнопки */
+body.dark-mode button {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+}
+
+body.dark-mode button:hover {
+    background: #444;
+    border-color: #666;
+}
+
+body.dark-mode .btn-success {
+    background: #2E7D32;
+}
+
+body.dark-mode .btn-danger {
+    background: #C62828;
+}
+
+body.dark-mode .btn-info {
+    background: #0277BD;
+}
+
+/* Табы */
+body.dark-mode .tabs-container {
+    background: #2d2d2d;
+    border-bottom: 1px solid #444;
+}
+
+body.dark-mode .tab-btn {
+    background: #333;
+    color: #ccc;
+}
+
+body.dark-mode .tab-btn.active {
+    background: #2196F3;
+    color: white;
+}
+
+/* Модальные окна */
+body.dark-mode .modal-overlay {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+body.dark-mode .modal {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    border: 1px solid #444;
+}
+
+body.dark-mode .modal-content {
+    background: #2d2d2d;
+}
+
+body.dark-mode .form-group input,
+body.dark-mode .form-group select,
+body.dark-mode .form-group textarea {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+}
+
+/* Статистика */
+body.dark-mode .stat-card {
+    background: #333;
+    color: #fff;
+}
+
+body.dark-mode .events-timeline {
+    background: #2d2d2d;
+    border: 1px solid #444;
+}
+
+body.dark-mode .event-item {
+    border-bottom: 1px solid #444;
+}
+
+/* Таймер */
+body.dark-mode .timer-display {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+}
+
+/* Стили для кнопки темы */
+.theme-btn {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 50%;
+    transition: all 0.3s;
+}
+
+body.dark-mode .theme-btn {
+    background: #333;
+}
+
+body.dark-mode .theme-btn:hover {
+    background: #444;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.theme-switcher {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Оформление логина в тёмной теме */
+body.dark-mode .login-container {
+    background: #121212;
+}
+
+body.dark-mode .login-box {
+    background: #1e1e1e;
+    color: #e0e0e0;
+    border: 1px solid #444;
+}
+
+body.dark-mode .login-box input {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+}
+
+body.dark-mode .test-account {
+    background: #2d2d2d;
+    border: 1px solid #444;
+}
+
+body.dark-mode .error {
+    background: #C62828;
+    color: white;
+}
+
+/* Плавный переход */
+* {
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}

@@ -1,0 +1,24 @@
+--- a/src/App.js
++++ b/src/App.js
+@@ -93,17 +93,17 @@
+   };
+ 
+   const handleSubmitEvent = async () => {
+-    if (!playerName.trim()) {
+-      alert('Введите имя игрока!');
++    if (!playerName || !playerName.trim()) {
++      alert('Введите фамилию игрока!');
+       return;
+     }
+ 
+     const eventData = {
+       match_id: selectedMatch.id,
+       event_type: currentEventType,
+-      team_id: currentTeam === 'home' ? selectedMatch.home_team_id : selectedMatch.away_team_id,
++      team_id: parseInt(currentTeam === 'home' ? selectedMatch.home_team_id : selectedMatch.away_team_id),
+       player_name: playerName,
+-      player_number: playerNumber || null,
++      player_number: playerNumber ? parseInt(playerNumber) : null,
+       minute: timer ? timer.current_minute : 0
+     };
+ 

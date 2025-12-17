@@ -1,0 +1,47 @@
+	// Логин
+	r.POST("/api/auth/login", func(c *gin.Context) {
+		db := c.MustGet("db").(*sql.DB)
+		
+		var req struct {
+			Username string `json:"username" binding:"required"`
+			Password string `json:"password" binding:"required"`
+		}
+		
+		if err := c.ShouldBindJSON(&req); err != nil {
+			c.JSON(400, gin.H{"error": "Некорректные данные"})
+			return
+		}
+		
+		var userID int
+		var fullName, role string
+		var dbPassword string
+		
+		err := db.QueryRow(`
+			SELECT id, password, full_name, role 
+			FROM users 
+			WHERE username = $1
+		`, req.Username).Scan(&userID, &dbPassword, &fullName, &role)
+		
+		if err != nil {
+			c.JSON(401, gin.H{"error": "Неверный логин или пароль"})
+			return
+		}
+		
+		// Проверяем пароль (в реальном приложении нужно сравнивать хэши!)
+		if req.Password != dbPassword {
+			c.JSON(401, gin.H{"error": "Неверный логин или пароль"})
+			return
+		}
+		
+		logAudit(db, "login", "user", fmt.Sprintf("%d", userID), "Вход в систему", req.Username)
+		
+		c.JSON(200, gin.H{
+			"token": "test_jwt_token_" + fmt.Sprintf("%d", userID),
+			"user": gin.H{
+				"id": userID,
+				"username": req.Username,
+				"full_name": fullName,
+				"role": role,
+			},
+		})
+	})

@@ -1,0 +1,29 @@
+/* Добавь в конец файла App.css */
+
+/* Заблокированные кнопки */
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+
+/* Стиль для заблокированного состояния матча */
+.match-card.finished {
+    opacity: 0.8;
+}
+
+.match-card.finished .score {
+    background: #e0e0e0;
+    color: #757575;
+}
+
+/* Анимация ошибки */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.error-shake {
+    animation: shake 0.5s ease-in-out;
+}

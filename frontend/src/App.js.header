@@ -1,0 +1,14 @@
+            <header className="header">
+                <h1>🏆 АРМ Футбольного Судьи</h1>
+                <div className="header-controls">
+                    <div className="user-info">
+                        <span className="username">👤 {localStorage.getItem('username') || 'Судья'}</span>
+                    </div>
+                    <div className="theme-switcher">
+                        <button onClick={toggleDarkMode} className="theme-btn" title={darkMode ? "Светлая тема" : "Тёмная тема"}>
+                            {darkMode ? '☀️' : '🌙'}
+                        </button>
+                        <button onClick={handleLogout} className="logout-btn">Выйти</button>
+                    </div>
+                </div>
+            </header>

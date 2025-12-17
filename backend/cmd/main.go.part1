@@ -1,0 +1,112 @@
+// В функцию добавления события добавь проверку:
+
+r.POST("/api/matches/:id/events", func(c *gin.Context) {
+    db := c.MustGet("db").(*sql.DB)
+    matchID := c.Param("id")
+    
+    // Проверяем статус матча
+    var matchStatus string
+    err := db.QueryRow("SELECT status FROM matches WHERE id = $1", matchID).Scan(&matchStatus)
+    if err != nil {
+        c.JSON(404, gin.H{"error": "Матч не найден"})
+        return
+    }
+    
+    if matchStatus == "finished" {
+        c.JSON(400, gin.H{"error": "Матч уже завершен. Добавление событий невозможно."})
+        return
+    }
+    
+    if matchStatus == "scheduled" {
+        // Автоматически меняем статус на in_progress при первом событии
+        db.Exec("UPDATE matches SET status = 'in_progress' WHERE id = $1", matchID)
+    }
+    
+    var req struct {
+        EventType   string `json:"event_type"`
+        TeamID      int    `json:"team_id"`
+        PlayerName  string `json:"player_name"`
+        PlayerNumber int   `json:"player_number"`
+        Minute      int    `json:"minute"`
+        Description string `json:"description"`
+    }
+    
+    c.ShouldBindJSON(&req)
+    
+    // ... остальной код без изменений
+})
+
+// В функции управления таймером тоже добавим проверки:
+
+r.POST("/api/matches/:id/timer/add-minute", func(c *gin.Context) {
+    db := c.MustGet("db").(*sql.DB)
+    matchID := c.Param("id")
+    
+    var matchStatus string
+    db.QueryRow("SELECT status FROM matches WHERE id = $1", matchID).Scan(&matchStatus)
+    
+    if matchStatus != "in_progress" {
+        c.JSON(400, gin.H{"error": "Матч не в процессе игры"})
+        return
+    }
+    
+    db.Exec(`
+        UPDATE match_timers 
+        SET current_minute = current_minute + 1 
+        WHERE match_id = $1
+    `, matchID)
+    
+    c.JSON(200, gin.H{"message": "Минута добавлена"})
+})
+
+r.POST("/api/matches/:id/timer/next-half", func(c *gin.Context) {
+    db := c.MustGet("db").(*sql.DB)
+    matchID := c.Param("id")
+    
+    var matchStatus string
+    db.QueryRow("SELECT status FROM matches WHERE id = $1", matchID).Scan(&matchStatus)
+    
+    if matchStatus != "in_progress" {
+        c.JSON(400, gin.H{"error": "Матч не в процессе игры"})
+        return
+    }
+    
+    db.Exec(`
+        UPDATE match_timers 
+        SET half = 2, current_minute = 0, added_time = 0
+        WHERE match_id = $1
+    `, matchID)
+    
+    db.Exec(`
+        INSERT INTO match_events (match_id, event_type, minute, description)
+        VALUES ($1, 'half_start', 45, 'Начало второго тайма')
+    `, matchID)
+    
+    c.JSON(200, gin.H{"message": "Второй тайм начат"})
+})
+
+r.POST("/api/matches/:id/timer/set-added-time", func(c *gin.Context) {
+    db := c.MustGet("db").(*sql.DB)
+    matchID := c.Param("id")
+    
+    var matchStatus string
+    db.QueryRow("SELECT status FROM matches WHERE id = $1", matchID).Scan(&matchStatus)
+    
+    if matchStatus != "in_progress" {
+        c.JSON(400, gin.H{"error": "Матч не в процессе игры"})
+        return
+    }
+    
+    var req struct {
+        AddedTime int `json:"added_time"`
+    }
+    c.ShouldBindJSON(&req)
+    
+    db.Exec(`
+        UPDATE match_timers 
+        SET added_time = $2 
+        WHERE match_id = $1
+    `, matchID, req.AddedTime)
+    
+    c.JSON(200, gin.H{"message": "Добавленное время установлено"})
+})
