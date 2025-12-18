@@ -227,6 +227,17 @@ function App() {
             setTimer(response.data.timer);
         } catch (err) {
             console.error('Ошибка загрузки таймера:', err);
+            // Если таймер не найден, создаем пустой таймер для отображения
+            if (err.response?.status === 404) {
+                setTimer({
+                    current_minute: 0,
+                    display_minute: 0,
+                    half: 1,
+                    added_time: 0,
+                    is_running: false,
+                    display_time: '00:00'
+                });
+            }
         }
     };
 
@@ -259,10 +270,20 @@ function App() {
             await axios.post(`/matches/${selectedMatch.id}/timer/start`);
             await loadMatches();
             await loadMatchTimer(selectedMatch.id);
-            setSelectedMatch({...selectedMatch, status: 'in_progress'});
+            
+            // Обновляем выбранный матч с актуальными данными
+            const updatedMatches = await axios.get('/matches');
+            const updatedMatch = updatedMatches.data.matches.find(m => m.id === selectedMatch.id);
+            if (updatedMatch) {
+                setSelectedMatch(updatedMatch);
+            } else {
+                setSelectedMatch({...selectedMatch, status: 'in_progress'});
+            }
+            
             showNotification('⚽ Матч начат!', 'success');
         } catch (err) {
             console.error('Ошибка начала матча:', err);
+            showNotification(`❌ Ошибка начала матча: ${err.response?.data?.error || err.message}`, 'error');
         }
     };
 
@@ -275,6 +296,7 @@ function App() {
             showNotification('⏸️ Таймер приостановлен', 'info');
         } catch (err) {
             console.error('Ошибка паузы таймера:', err);
+            showNotification(`❌ Ошибка: ${err.response?.data?.error || err.message}`, 'error');
         }
     };
 
@@ -291,11 +313,13 @@ function App() {
             const updatedMatch = updatedMatches.data.matches.find(m => m.id === selectedMatch.id);
             if (updatedMatch) {
                 setSelectedMatch(updatedMatch);
+                showNotification(`🏁 Матч завершен! Счет: ${updatedMatch.home_score} - ${updatedMatch.away_score}`, 'success');
+            } else {
+                showNotification('🏁 Матч завершен!', 'success');
             }
-            
-            showNotification(`🏁 Матч завершен! Счет: ${selectedMatch.home_score} - ${selectedMatch.away_score}`, 'success');
         } catch (err) {
             console.error('Ошибка завершения матча:', err);
+            showNotification(`❌ Ошибка: ${err.response?.data?.error || err.message}`, 'error');
         }
     };
 
@@ -305,9 +329,10 @@ function App() {
         try {
             await axios.post(`/matches/${selectedMatch.id}/timer/add-minute`);
             await loadMatchTimer(selectedMatch.id);
-            showNotification('⏩ Добавлена 1 минута', 'info');
+            showNotification('⏩ Добавлена 1 минута', 'success');
         } catch (err) {
             console.error('Ошибка добавления минуты:', err);
+            showNotification(`❌ Ошибка: ${err.response?.data?.error || err.message}`, 'error');
         }
     };
 
@@ -321,22 +346,30 @@ function App() {
             showNotification('🔄 Второй тайм начат', 'success');
         } catch (err) {
             console.error('Ошибка перехода ко второму тайму:', err);
+            showNotification(`❌ Ошибка: ${err.response?.data?.error || err.message}`, 'error');
         }
     };
 
     const setAddedTime = async () => {
         if (!selectedMatch) return;
         
+        const timeValue = parseInt(addedTimeInput);
+        if (isNaN(timeValue) || timeValue < 0 || timeValue > 10) {
+            showNotification('❌ Добавленное время должно быть от 0 до 10 минут', 'error');
+            return;
+        }
+        
         try {
             await axios.post(`/matches/${selectedMatch.id}/timer/set-added-time`, {
-                added_time: parseInt(addedTimeInput)
+                added_time: timeValue
             });
             await loadMatchTimer(selectedMatch.id);
             setShowAddTimeModal(false);
+            showNotification(`⏱️ Добавлено время: ${timeValue} мин.`, 'success');
             setAddedTimeInput(0);
-            showNotification(`⏱️ Добавлено время: ${addedTimeInput} мин.`, 'success');
         } catch (err) {
             console.error('Ошибка установки добавленного времени:', err);
+            showNotification(`❌ Ошибка: ${err.response?.data?.error || err.message}`, 'error');
         }
     };
 
@@ -426,8 +459,34 @@ function App() {
             const response = await axios.post(`/matches/${selectedMatch.id}/events`, eventData);
             
             setShowEventModal(false);
+            
+            // Обновляем данные матча из ответа сервера
+            if (response.data.match_stats) {
+                const stats = response.data.match_stats;
+                setSelectedMatch({
+                    ...selectedMatch,
+                    home_score: stats.home_score !== undefined ? stats.home_score : selectedMatch.home_score,
+                    away_score: stats.away_score !== undefined ? stats.away_score : selectedMatch.away_score,
+                    yellow_cards_home: stats.yellow_home !== undefined ? stats.yellow_home : selectedMatch.yellow_cards_home,
+                    yellow_cards_away: stats.yellow_away !== undefined ? stats.yellow_away : selectedMatch.yellow_cards_away,
+                    red_cards_home: stats.red_home !== undefined ? stats.red_home : selectedMatch.red_cards_home,
+                    red_cards_away: stats.red_away !== undefined ? stats.red_away : selectedMatch.red_cards_away,
+                    corners_home: stats.corners_home !== undefined ? stats.corners_home : selectedMatch.corners_home,
+                    corners_away: stats.corners_away !== undefined ? stats.corners_away : selectedMatch.corners_away,
+                    fouls_home: stats.fouls_home !== undefined ? stats.fouls_home : selectedMatch.fouls_home,
+                    fouls_away: stats.fouls_away !== undefined ? stats.fouls_away : selectedMatch.fouls_away,
+                });
+            }
+            
             await loadMatchEvents(selectedMatch.id);
             await loadMatches();
+            
+            // Обновляем выбранный матч из обновленного списка
+            const updatedMatches = await axios.get('/matches');
+            const updatedMatch = updatedMatches.data.matches.find(m => m.id === selectedMatch.id);
+            if (updatedMatch) {
+                setSelectedMatch(updatedMatch);
+            }
             
             // Проверяем, не преобразовалась ли желтая в красную
             if (response.data.event_type === 'red_card') {
@@ -436,11 +495,22 @@ function App() {
                 showNotification('✅ Событие добавлено успешно', 'success');
             }
             
+            // Сбрасываем форму события
+            setNewEvent({
+                event_type: '',
+                team_id: '',
+                player_name: '',
+                player_number: '',
+                minute: '',
+                description: ''
+            });
+            
             if (selectedMatch.status === 'scheduled') {
                 await startMatch();
             }
         } catch (err) {
             console.error('Ошибка добавления события:', err);
+            showNotification(`❌ Ошибка: ${err.response?.data?.error || err.message}`, 'error');
         }
     };
 
@@ -534,6 +604,7 @@ function App() {
             setShowReportModal(true);
         } catch (err) {
             console.error('Ошибка генерации протокола:', err);
+            showNotification(`❌ Ошибка загрузки отчета: ${err.response?.data?.error || err.message}`, 'error');
         }
     };
 
@@ -547,8 +618,10 @@ function App() {
             const response = await axios.get(`/matches/${selectedMatch.id}/stats/advanced`);
             setStatsContent(response.data);
             setShowStatsModal(true);
+            showNotification('📈 Расширенная статистика загружена', 'success');
         } catch (err) {
             console.error('Ошибка загрузки статистики:', err);
+            showNotification(`❌ Ошибка загрузки статистики: ${err.response?.data?.error || err.message}`, 'error');
         }
     };
 
@@ -786,10 +859,11 @@ function App() {
                                 <span className="venue-badge">🏟️ {selectedMatch.venue}</span>
                                 
                                 {/* Кнопка удаления ТОЛЬКО для запланированных матчей */}
-                                {selectedMatch.status === 'scheduled' && selectedMatch.user_id === user?.id && (
+                                {selectedMatch.status === 'scheduled' && (
                                     <button 
                                         onClick={() => setShowDeleteModal(true)}
                                         className="btn-delete-small"
+                                        title="Удалить матч"
                                     >
                                         🗑️ Удалить
                                     </button>
@@ -820,49 +894,63 @@ function App() {
 
                         {activeTab === 'control' && (
                             <div className="tab-content">
-                                {timer && (
-                                    <div className="timer-section">
+                                <div className="timer-section">
+                                    {timer ? (
+                                        <>
+                                            <div className="timer-display">
+                                                <div className="timer-time">{timer.display_time || '00:00'}</div>
+                                                <div className="timer-info">
+                                                    <span className="timer-half">Тайм {timer.half || 1}</span>
+                                                    {timer.is_running && <span className="timer-running">▶️ Идет</span>}
+                                                    {!timer.is_running && selectedMatch.status === 'in_progress' && <span className="timer-paused">⏸️ Пауза</span>}
+                                                </div>
+                                            </div>
+                                        </>
+                                    ) : (
                                         <div className="timer-display">
-                                            <div className="timer-time">{timer.display_time}</div>
+                                            <div className="timer-time">00:00</div>
                                             <div className="timer-info">
-                                                <span className="timer-half">Тайм {timer.half}</span>
-                                                {timer.is_running && <span className="timer-running">▶️ Идет</span>}
-                                                {!timer.is_running && selectedMatch.status === 'in_progress' && <span className="timer-paused">⏸️ Пауза</span>}
+                                                <span className="timer-half">Тайм 1</span>
+                                                <span className="timer-paused">⏸️ Ожидание</span>
                                             </div>
                                         </div>
-                                        <div className="timer-controls">
-                                            {selectedMatch.status === 'scheduled' && (
-                                                <button onClick={startMatch} className="btn-start">
-                                                    ▶️ Начать матч
-                                                </button>
-                                            )}
-                                            {selectedMatch.status === 'in_progress' && (
-                                                <>
-                                                    <button onClick={startMatch} className="btn-timer" disabled={timer.is_running}>
-                                                        ▶️ Старт
-                                                    </button>
-                                                    <button onClick={pauseTimer} className="btn-timer" disabled={!timer.is_running}>
-                                                        ⏸️ Пауза
-                                                    </button>
-                                                    <button onClick={addMinute} className="btn-timer">
-                                                        ⏩ +1 минута
-                                                    </button>
-                                                    <button onClick={() => setShowAddTimeModal(true)} className="btn-timer">
-                                                        ⏱️ Добавить время
-                                                    </button>
-                                                    {timer.half === 1 && (
-                                                        <button onClick={nextHalf} className="btn-timer">
-                                                            🔄 Второй тайм
+                                    )}
+                                    <div className="timer-controls">
+                                        {selectedMatch.status === 'scheduled' && (
+                                            <button onClick={startMatch} className="btn-start">
+                                                ▶️ Начать матч
+                                            </button>
+                                        )}
+                                        {selectedMatch.status === 'in_progress' && (
+                                            <>
+                                                {timer && (
+                                                    <>
+                                                        <button onClick={startMatch} className="btn-timer" disabled={timer.is_running}>
+                                                            ▶️ Старт
                                                         </button>
-                                                    )}
-                                                    <button onClick={endMatch} className="btn-end">
-                                                        🏁 Завершить матч
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
+                                                        <button onClick={pauseTimer} className="btn-timer" disabled={!timer.is_running}>
+                                                            ⏸️ Пауза
+                                                        </button>
+                                                        <button onClick={addMinute} className="btn-timer">
+                                                            ⏩ +1 минута
+                                                        </button>
+                                                        <button onClick={() => setShowAddTimeModal(true)} className="btn-timer">
+                                                            ⏱️ Добавить время
+                                                        </button>
+                                                        {timer.half === 1 && (
+                                                            <button onClick={nextHalf} className="btn-timer">
+                                                                🔄 Второй тайм
+                                                            </button>
+                                                        )}
+                                                    </>
+                                                )}
+                                                <button onClick={endMatch} className="btn-end">
+                                                    🏁 Завершить матч
+                                                </button>
+                                            </>
+                                        )}
                                     </div>
-                                )}
+                                </div>
 
                                 <div className="quick-events">
                                     <h3>⚽ Быстрые события {selectedMatch.status === 'finished' && <span className="finished-badge">(МАТЧ ЗАВЕРШЕН)</span>}</h3>
